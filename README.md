@@ -10,3 +10,15 @@ Aplikasi web & PWA **Al-Qur'an 30 Juz** berbahasa Indonesia yang dapat di-instal
 - **Mode Hafalan & Muraja'ah Berkala** (*spaced repetition*), **Target Khatam**, **Catatan Tadabbur**, dan **Bagikan Kartu Ayat (PNG)**.
 - **Jadwal Sholat Kemenag RI**, **Deteksi GPS**, **Kompas Arah Kiblat**, **Waktu Tahajud**, **Dzikir Pagi & Petang**, **Doa Pilihan**, dan **Tasbih Digital**.
 - **4 Tema Tampilan**: Otomatis, Terang, **Sepia Mushaf**, dan Gelap.
+
+## Lisensi & Atribusi
+
+Aplikasi ini diadaptasi dari al-quran-premium oleh xiaoyan0091
+(https://github.com/xiaoyan0091/al-quran-premium). Source ini milik teman
+Mas Bagusstwn dan diberikan langsung oleh pemiliknya kepada Mas melalui
+Telegram pada 21 Desember 2026 untuk digunakan dan diadaptasi. Catatan ini
+dicantumkan atas permintaan Mas sebagai jaminan lisensi atas izin tersebut.
+Hak cipta source asli tetap milik pemiliknya. Lihat juga [LISENSI.md](LISENSI.md).
+
+Fork ini menjalankan aplikasi sebagai PWA melalui GitHub Pages di
+https://masbagusstwn.github.io/al-quran-premium/
