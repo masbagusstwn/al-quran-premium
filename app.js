@@ -1565,7 +1565,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     const bar = document.createElement('div');
     bar.id = 'swUpdate';
     bar.setAttribute('role', 'status');
-    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card,#123);color:var(--tx,#fff);border:1px solid var(--line,#345);box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px';
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#0b2e2a;color:#ffffff;border:1px solid rgba(255,255,255,.25);box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px';
     bar.innerHTML = '<span style="flex:1">Versi baru tersedia</span><button type="button" id="swReload" style="border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;background:var(--pri,#0a7);color:#fff">Muat ulang</button><button type="button" id="swDismiss" aria-label="Tutup" style="border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer;padding:4px">\u00d7</button>';
     document.body.appendChild(bar);
     bar.querySelector('#swReload').onclick = () => location.reload();
