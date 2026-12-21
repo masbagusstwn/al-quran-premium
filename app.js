@@ -874,7 +874,7 @@ function renderSholat() {
   if (!t) { $('pList').innerHTML = '<p class="mut">Modul jadwal sholat gagal dimuat.</p>'; return; }
   const nx = nextPrayer(L);
   $('pDate').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, d)) + ' · ' + hijri(new Date(y, m - 1, d, 12)) + ' · ' + L.name;
-  $('pList').innerHTML = PN.map(([k, n]) => `<div class="pti ${nx && !nx.tomorrow && nx.k === k ? 'now' : ''}"><div>${n}${nx && !nx.tomorrow && nx.k === k ? `<small id="shCd">${cdTextLive(nx.at - Date.now())} lagi</small>` : ''}</div><b>${hm(t[k], L.tz)}</b></div>`).join('');
+  $('pList').innerHTML = PN.map(([k, n]) => `<div class="pti ${nx && nx.k === k ? 'now' : ''}"><div>${n}${nx && nx.k === k ? `<small id="shCd">${cdTextLive(nx.at - Date.now())} lagi${nx.tomorrow ? ' (besok)' : ''}</small>` : ''}</div><b>${hm(nx && nx.tomorrow && nx.k === k ? nx.at : t[k], L.tz)}</b></div>`).join('');
   renderSun(L);
   renderQibla(L);
   const days = new Date(y, m, 0).getDate(); let rows = '<tr><th>Tgl</th>' + PN.map(p => `<th>${p[1]}</th>`).join('') + '</tr>';
@@ -919,7 +919,7 @@ async function renderHome() {
     $('hNextName').textContent = (nx.tomorrow ? 'Besok · ' : 'Sholat berikutnya · ') + nx.n;
     $('hNextTime').textContent = hm(nx.at, L.tz);
     $('hCd').textContent = cdTextLive(nx.at - Date.now());
-    $('hRow').innerHTML = HERO_PN.map(([k, n]) => `<div class="${!nx.tomorrow && nx.k === k ? 'now' : ''}">${n}<b>${hm(nx.t[k], L.tz)}</b></div>`).join('');
+    $('hRow').innerHTML = HERO_PN.map(([k, n]) => `<div class="${nx.k === k ? 'now' : ''}">${n}<b>${hm(nx.tomorrow && nx.k === k ? nx.at : nx.t[k], L.tz)}</b></div>`).join('');
   }
   if (LAST) {
     const s = META.surah[LAST.n - 1];

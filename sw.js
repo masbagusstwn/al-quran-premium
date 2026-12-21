@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alquran-premium-v19';
+const CACHE_NAME = 'alquran-premium-v20';
 const CORE_ASSETS = [
   './',
   './index.html',
