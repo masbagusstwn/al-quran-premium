@@ -336,8 +336,10 @@ body.mfocus .focus-exit{display:inline-flex;align-items:center;gap:6px}
 .man{display:none;gap:10px;margin-top:10px}
 .man.on{display:grid}
 .sh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:16px 0}
-.qibla-card{padding:18px;display:flex;align-items:center;gap:16px}
-.compass{width:116px;height:116px;flex:none;position:relative}
+.qibla-card{padding:20px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.compass{width:min(248px,74vw);aspect-ratio:1;flex:none;position:relative}
+.qibla-status{margin:2px 0 8px;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--pri2);font-size:13.5px;font-weight:800;line-height:1.35}
+.qibla-status.ok{background:var(--pri);color:#fff}
 .compass svg{width:100%;height:100%;display:block}
 .sunnah-card{padding:18px;display:grid;gap:10px;align-content:center}
 .sunnah-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--soft)}
@@ -577,9 +579,10 @@ body:not(.dlat) .dz .lt{display:none}
       <div class="compass" id="qCompass"></div>
       <div style="flex:1">
         <small style="color:var(--gold2);font-weight:700">Arah Kiblat</small>
-        <h3 id="qDeg" style="font-size:24px;margin:2px 0">--°</h3>
+        <h3 id="qDeg" style="font-size:30px;margin:2px 0">--°</h3>
         <p class="mut" id="qInfo" style="margin:0 0 8px;font-size:13px">Menghitung arah Ka'bah…</p>
-        <button class="btn" id="qLiveBtn" type="button" style="min-height:34px;font-size:12.5px;padding:0 10px">Aktifkan Kompas HP</button>
+        <p class="qibla-status" id="qStatus">Jarum emas menunjuk arah kiblat</p>
+        <button class="btn pri" id="qLiveBtn" type="button" style="min-height:42px;font-size:14px;padding:0 18px">Aktifkan Kompas HP</button>
       </div>
     </div>
     <div class="card sunnah-card">

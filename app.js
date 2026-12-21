@@ -712,23 +712,56 @@ function renderQibla(L) {
   if (!window.adhan) return;
   const deg = adhan.Qibla(new adhan.Coordinates(L.lat, L.lng));
   const dist = kaabaDistKm(L.lat, L.lng);
-  $('qDeg').textContent = deg.toFixed(1) + '°';
-  $('qInfo').textContent = `Dari Utara · ±${dist.toLocaleString('id-ID')} km ke Ka'bah`;
-  const rot = deg - qiblaHeading;
-  $('qCompass').innerHTML = `<svg viewBox="0 0 120 120">
-    <circle cx="60" cy="60" r="54" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/>
-    <circle cx="60" cy="60" r="46" fill="none" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
-    <text x="60" y="18" text-anchor="middle" font-size="10" font-weight="800" fill="var(--mut)">U</text>
-    <text x="104" y="63" text-anchor="middle" font-size="9" font-weight="700" fill="var(--mut)">T</text>
-    <text x="60" y="110" text-anchor="middle" font-size="9" font-weight="700" fill="var(--mut)">S</text>
-    <text x="16" y="63" text-anchor="middle" font-size="9" font-weight="700" fill="var(--mut)">B</text>
-    <g transform="rotate(${rot.toFixed(1)} 60 60)">
-      <polygon points="60,18 52,60 60,52 68,60" fill="var(--gold)"/>
-      <polygon points="60,102 54,60 60,68 66,60" fill="var(--mut)" opacity=".45"/>
-      <rect x="55" y="24" width="10" height="10" rx="2" fill="#1d1606" stroke="var(--gold)" stroke-width="1.5"/>
-    </g>
-    <circle cx="60" cy="60" r="5" fill="var(--pri)"/>
-  </svg>`;
+  const dirs = ['Utara', 'Timur Laut', 'Timur', 'Tenggara', 'Selatan', 'Barat Daya', 'Barat', 'Barat Laut'];
+  const dirName = dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+  $('qDeg').textContent = deg.toFixed(1) + '° ' + dirName;
+  const diff = ((deg - qiblaHeading + 540) % 360) - 180;
+  const aligned = compassLive && Math.abs(diff) <= 5;
+  $('qInfo').textContent = compassLive
+    ? `Arah hadap HP ${qiblaHeading.toFixed(0)}° · ±${dist.toLocaleString('id-ID')} km ke Ka'bah`
+    : `Dari Utara searah jarum jam · ±${dist.toLocaleString('id-ID')} km ke Ka'bah`;
+  const st = $('qStatus');
+  if (st) {
+    st.textContent = !compassLive
+      ? "Jarum emas + ikon Ka'bah menunjuk kiblat. Aktifkan kompas untuk panduan langsung."
+      : aligned
+        ? '✓ Sudah menghadap kiblat'
+        : `Putar HP ke ${diff > 0 ? 'kanan' : 'kiri'} ${Math.abs(diff).toFixed(0)}° lagi sampai ikon Ka'bah di penanda atas`;
+    st.classList.toggle('ok', aligned);
+  }
+  if (!$('qDial')) {
+    let ticks = '';
+    for (let a = 0; a < 360; a += 15) {
+      const card = a % 90 === 0, r1 = card ? 47 : 51;
+      const x1 = 60 + r1 * Math.sin(a * Math.PI / 180), y1 = 60 - r1 * Math.cos(a * Math.PI / 180);
+      const x2 = 60 + 55 * Math.sin(a * Math.PI / 180), y2 = 60 - 55 * Math.cos(a * Math.PI / 180);
+      ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--mut)" stroke-width="${card ? 2.2 : 1}" opacity="${card ? .9 : .45}"/>`;
+    }
+    const lab = (t, a, r, size, fill, weight) => {
+      const x = 60 + r * Math.sin(a * Math.PI / 180), y = 60 - r * Math.cos(a * Math.PI / 180);
+      return `<text x="${x.toFixed(1)}" y="${(y + size * .36).toFixed(1)}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${fill}">${t}</text>`;
+    };
+    $('qCompass').innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="Kompas arah kiblat">
+      <circle cx="60" cy="60" r="57" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/>
+      <g id="qDial">${ticks}
+        ${lab('U', 0, 40, 13, '#c0392b', 900)}${lab('TL', 45, 40, 7.5, 'var(--mut)', 700)}
+        ${lab('T', 90, 40, 11, 'var(--ink)', 800)}${lab('TG', 135, 40, 7.5, 'var(--mut)', 700)}
+        ${lab('S', 180, 40, 11, 'var(--ink)', 800)}${lab('BD', 225, 40, 7.5, 'var(--mut)', 700)}
+        ${lab('B', 270, 40, 11, 'var(--ink)', 800)}${lab('BL', 315, 40, 7.5, 'var(--mut)', 700)}
+        <g id="qNeedle">
+          <polygon points="60,13 51,62 60,54 69,62" fill="var(--gold)" stroke="#8d6510" stroke-width="1.2"/>
+          <polygon points="60,104 54,62 60,69 66,62" fill="var(--mut)" opacity=".4"/>
+          <rect x="52.5" y="15" width="15" height="15" rx="2.5" fill="#1d1606" stroke="var(--gold)" stroke-width="2"/>
+          <rect x="52.5" y="20" width="15" height="3.4" fill="var(--gold)"/>
+        </g>
+      </g>
+      <polygon points="60,0 53,-1 67,-1" fill="var(--pri2)"/>
+      <polygon points="60,9 54,1 66,1" fill="var(--pri2)"/>
+      <circle cx="60" cy="60" r="6" fill="var(--pri)" stroke="var(--card)" stroke-width="2"/>
+    </svg>`;
+  }
+  $('qDial').setAttribute('transform', `rotate(${(-qiblaHeading).toFixed(1)} 60 60)`);
+  $('qNeedle').setAttribute('transform', `rotate(${deg.toFixed(1)} 60 60)`);
 }
 $('qLiveBtn').onclick = async () => {
   if (compassLive) {
