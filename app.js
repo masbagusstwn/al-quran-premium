@@ -926,10 +926,10 @@ function fillCity() {
   if (S.man) $('city').value = '__man';
 }
 $('city').onchange = e => { if (e.target.value === '__man') return; S.city = e.target.value; S.man = null; saveS(); fillCity(); renderSholat(); pushSyncLoc(); };
-$('manBtn').onclick = () => $('manForm').classList.toggle('on');
+$('manBtn').onclick = () => { const on = $('manForm').classList.toggle('on'); $('manBtn').classList.toggle('aktif', on); $('manBtn').setAttribute('aria-expanded', on); };
 $('manForm').onsubmit = e => { e.preventDefault(); const lat = parseFloat($('mLat').value.replace(',', '.')), lng = parseFloat($('mLng').value.replace(',', '.'));
   if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { toast('Koordinat tidak valid'); return; }
-  S.man = { lat, lng, tz: $('mTz').value, label: `Koordinat ${lat.toFixed(2)}, ${lng.toFixed(2)}` }; saveS(); fillCity(); $('manForm').classList.remove('on'); renderSholat(); pushSyncLoc(); };
+  S.man = { lat, lng, tz: $('mTz').value, label: `Koordinat ${lat.toFixed(2)}, ${lng.toFixed(2)}` }; saveS(); fillCity(); $('manForm').classList.remove('on'); $('manBtn').classList.remove('aktif'); $('manBtn').setAttribute('aria-expanded', 'false'); renderSholat(); pushSyncLoc(); };
 
 function renderSholat() {
   const L = loc(); const [y, m, d] = ymdIn(L.tz); const t = times(L, y, m, d);
@@ -946,15 +946,15 @@ function renderSholat() {
 }
 
 
-function puasaAlasan() {
+function puasaAlasan(tgl) {
   try {
-    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric' }).formatToParts(new Date());
+    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric' }).formatToParts(tgl || new Date());
     const d = Number(parts.find(x => x.type === 'day').value);
     const m = Number(parts.find(x => x.type === 'month').value);
     if (m === 9) return 'Puasa Ramadan (Wajib)';
     if (d >= 13 && d <= 15) return 'Puasa Sunnah - Ayyamul Bidh';
   } catch (e) {}
-  const wd = new Date().getDay();
+  const wd = (tgl || new Date()).getDay();
   if (wd === 1 || wd === 4) return 'Puasa Sunnah - Senin Kamis';
   return '';
 }
@@ -970,21 +970,32 @@ if ($('puShow')) $('puShow').onclick = () => { localStorage.setItem('qp-puasa-' 
 if ($('puHide')) $('puHide').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'hide'); $('puasaCard').style.display = 'none'; $('puShowRow').style.display = ''; };
 function renderPuasa(L, t) {
   if (!$('puasaCard')) return;
-  const tampil = puasaTampil();
+  const besok = new Date(Date.now() + 86400000);
+  const alasanBesok = puasaAlasan(besok);
+  const malamMenujuBesok = Date.now() >= t.maghrib && !!alasanBesok;
+  const tampil = puasaTampil() || malamMenujuBesok;
   $('puasaCard').style.display = tampil ? '' : 'none';
   if ($('puShowRow')) $('puShowRow').style.display = tampil ? 'none' : '';
   if (!tampil) return;
-  const imsak = new Date(t.fajr.getTime() - 600000);
-  $('puImsak').textContent = hm(imsak, L.tz);
-  $('puSubuh').textContent = hm(t.fajr, L.tz);
-  $('puBuka').textContent = hm(t.maghrib, L.tz);
-  $('puInfo').textContent = L.name + ' · ' + hijri(new Date()) + (puasaAlasan() ? ' · ' + puasaAlasan() : '');
   const now = Date.now();
+  let tt = t, alasan = puasaAlasan(), tglInfo = new Date();
+  if (malamMenujuBesok) {
+    const [by, bm, bd] = ymdIn(L.tz, besok);
+    tt = times(L, by, bm, bd) || t; alasan = alasanBesok; tglInfo = besok;
+  }
+  const imsak = new Date(tt.fajr.getTime() - 600000);
+  $('puImsak').textContent = hm(imsak, L.tz);
+  $('puSubuh').textContent = hm(tt.fajr, L.tz);
+  $('puBuka').textContent = hm(tt.maghrib, L.tz);
+  $('puInfo').textContent = L.name + ' · ' + hijri(tglInfo) + (malamMenujuBesok ? ' (besok)' : '') + (alasan ? ' · ' + alasan : '');
   let st;
-  if (now < imsak) st = 'Masih waktu sahur · imsak ' + cdTextLive(imsak - now) + ' lagi';
+  if (malamMenujuBesok) st = 'Sudah waktu buka · imsak besok ' + cdTextLive(imsak - now) + ' lagi';
+  else if (now < imsak) st = 'Masih waktu sahur · imsak ' + cdTextLive(imsak - now) + ' lagi';
   else if (now < t.maghrib) st = 'Sedang puasa · buka ' + cdTextLive(t.maghrib - now) + ' lagi';
   else st = 'Sudah waktu buka · selamat berbuka puasa';
   $('puStatus').textContent = st;
+  const tujuan = malamMenujuBesok || now < imsak ? 'puRowImsak' : now < t.fajr ? 'puRowSubuh' : now < t.maghrib ? 'puRowBuka' : '';
+  ['puRowImsak','puRowSubuh','puRowBuka'].forEach(id => { if ($(id)) $(id).classList.toggle('pu-next', id === tujuan); });
 }
 // Pilihan tanggal kartu Waktu Malam (default hari ini di zona lokasi)
 let sunDateTouched = false;

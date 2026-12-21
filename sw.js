@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alquran-premium-v3';
+const CACHE_NAME = 'alquran-premium-v4';
 const DATA_CACHE = 'alquran-data'; // tetap, tidak ikut naik versi: unduhan 30 juz awet
 const CORE_ASSETS = [
   './',

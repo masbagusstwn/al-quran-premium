@@ -328,6 +328,9 @@ body.mfocus .focus-exit{display:inline-flex;align-items:center;gap:6px}
 .pti small{display:block;font-size:12.5px;opacity:.8}
 .ptop{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;margin:14px 0}
 @media (max-width:520px){.ptop{grid-template-columns:minmax(0,1fr) auto}}
+.ptop select,#gpsBtn,#manBtn{height:48px;min-height:48px;box-sizing:border-box}
+@media (max-width:520px){#manBtn{grid-column:1/-1}}
+#manBtn.aktif{background:var(--pri);color:#fff;border-color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold2)}
 .mt{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .mt th,.mt td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--line)}
 .mt th{color:var(--mut);font-weight:700;font-size:12px}
@@ -345,6 +348,8 @@ body.mfocus .focus-exit{display:inline-flex;align-items:center;gap:6px}
 .sun-date-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sun-date-row input[type=date]{flex:1;min-width:150px;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;font-weight:700}
 #puasaCard{padding:16px}
+#puasaCard .sunnah-row.pu-next{background:rgba(20,120,95,.28);outline:1px solid var(--gold2)}
+#puasaCard .sunnah-row.pu-next>span>b::before{content:'▶ ';color:var(--gold2);font-size:11px}
 #puasaCard .sunnah-row{padding:6px 12px;margin-bottom:6px}
 #puasaCard .sunnah-row span{font-size:14px;line-height:1.35}
 #puasaCard .sunnah-row small{display:block;font-size:12px}
@@ -591,10 +596,10 @@ body:not(.dlat) .dz .lt{display:none}
   <div class="card" id="puasaCard" style="margin-top:12px">
     <div style="display:flex;justify-content:space-between;align-items:center"><small style="color:var(--gold2);font-weight:700">Puasa Hari Ini</small><button class="btn" id="puHide" type="button" style="min-height:30px;font-size:12px;padding:0 10px">Sembunyikan hari ini</button></div>
     <p class="mut" id="puInfo" style="margin:4px 0 8px;font-size:13px"></p>
-    <div class="sunnah-row"><span><b>Imsak</b><small>Mulai menahan diri, 10 menit sebelum Subuh</small></span><b id="puImsak">--:--</b></div>
-    <div class="sunnah-row"><span><b>Batas sahur</b><small>Adzan Subuh</small></span><b id="puSubuh">--:--</b></div>
-    <div class="sunnah-row"><span><b>Buka puasa</b><small>Adzan Maghrib</small></span><b id="puBuka">--:--</b></div>
-    <p id="puStatus" style="font-weight:700;margin:10px 0 4px"></p>
+    <div class="sunnah-row" id="puRowImsak"><span><b>Imsak</b><small>Mulai menahan diri, 10 menit sebelum Subuh</small></span><b id="puImsak">--:--</b></div>
+    <div class="sunnah-row" id="puRowSubuh"><span><b>Batas sahur</b><small>Adzan Subuh</small></span><b id="puSubuh">--:--</b></div>
+    <div class="sunnah-row" id="puRowBuka"><span><b>Buka puasa</b><small>Adzan Maghrib</small></span><b id="puBuka">--:--</b></div>
+    <p id="puStatus" style="font-style:italic;color:var(--gold2);font-size:15px;margin:10px 0 4px"></p>
     <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Doa buka puasa</summary>
       <p class="ar" style="font-size:20px;line-height:1.85;margin:8px 0">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللهُ</p>
       <p class="mut" style="font-size:13.5px;margin:0">Dzahabazh-zhama'u wabtallatil 'uruuqu wa tsabatal ajru insyaa Allah.<br>“Telah hilang rasa haus, urat-urat telah basah, dan pahala telah tetap, insya Allah.” (HR. Abu Dawud)</p>

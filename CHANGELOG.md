@@ -3,6 +3,24 @@
 Semua perubahan penting pada Al-Qur'an Premium versi ini dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [Versi 04] — 22 Desember 2026
+
+### Ditambahkan
+
+- **Penanda tujuan puasa berikutnya** — baris Imsak, Batas sahur,
+  atau Buka puasa yang sedang dituju diberi segitiga emas dan
+  sorotan halus. Setelah Maghrib, bila besok hari puasa, kartu
+  langsung menuju imsak besok dengan keterangan "(besok)" dan
+  hitung mundur; kartu juga tampil pada malam sebelum hari puasa.
+
+### Diubah
+
+- Status kartu Puasa menjadi italic berwarna emas, tidak lagi tebal.
+- Kotak Lokasi, tombol GPS, dan tombol Koordinat sama tinggi agar
+  rata di ponsel maupun desktop.
+- Tombol Koordinat berubah warna saat isian Lintang/Bujur tampil,
+  dan kembali biasa saat isian disembunyikan.
+
 ## [Versi 03] — 22 Desember 2026
 
 ### Ditambahkan
