@@ -864,7 +864,7 @@ function renderSun(L) {
   const info = $('sunDateInfo');
   if (info) info.textContent = `Malam ${fmt(new Date(y, m - 1, d))} \u2192 ${fmt(new Date(y, m - 1, d + 1))} \u00b7 ${L.name}`;
 }
-if ($('sunDate')) $('sunDate').onchange = () => { sunDateTouched = true; renderSun(loc()); };
+if ($('sunDate')) { const onSun = () => { sunDateTouched = true; renderSun(loc()); }; $('sunDate').onchange = onSun; $('sunDate').oninput = onSun; }
 if ($('sunToday')) $('sunToday').onclick = () => { sunDateTouched = false; renderSun(loc()); };
 
 function hijri(d) { try { return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) { return ''; } }
