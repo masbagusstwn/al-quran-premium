@@ -876,7 +876,7 @@ async function pushSubscribe(quiet) {
   const label = pushDeviceLabel(quiet);
   const kirim = k => fetch(PUSH_WORKER_URL + '/subscribe', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Access-Key': k },
-    body: JSON.stringify({ sub: sub.toJSON(), label: label, loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
+    body: JSON.stringify({ sub: sub.toJSON(), label: label, loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz }, puasa: { date: today(), on: puasaTampil() } })
   });
   let res = await kirim(key);
   if (res.status === 401 && !quiet) {
@@ -966,8 +966,8 @@ function puasaTampil() {
   if (manual === 'hide') return false;
   return puasaHariIniOtomatis();
 }
-if ($('puShow')) $('puShow').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'show'); $('puasaCard').style.display = ''; $('puShowRow').style.display = 'none'; renderSholat(); };
-if ($('puHide')) $('puHide').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'hide'); $('puasaCard').style.display = 'none'; $('puShowRow').style.display = ''; };
+if ($('puShow')) $('puShow').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'show'); $('puasaCard').style.display = ''; $('puShowRow').style.display = 'none'; renderSholat(); pushSyncLoc(); };
+if ($('puHide')) $('puHide').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'hide'); $('puasaCard').style.display = 'none'; $('puShowRow').style.display = ''; pushSyncLoc(); };
 function renderPuasa(L, t) {
   if (!$('puasaCard')) return;
   const besok = new Date(Date.now() + 86400000);

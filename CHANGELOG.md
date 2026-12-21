@@ -3,6 +3,19 @@
 Semua perubahan penting pada Al-Qur'an Premium versi ini dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [Versi 06] — 22 Desember 2026, 05:21 WIB
+
+### Diubah
+
+- **Pengingat puasa mengikuti kartu Puasa** — menekan
+  "Sembunyikan hari ini" mematikan pengingat sahur, imsak, dan
+  bunyi buka puasa perangkat itu pada hari tersebut; menekan
+  "Tampilkan kartu Puasa" mengaktifkannya, misalnya untuk qadha.
+  Tanpa pilihan manual, pengingat puasa hanya dikirim pada
+  Ramadan, Senin-Kamis, dan Ayyamul Bidh; Maghrib di hari biasa
+  kembali berbunyi sebagai waktu sholat. Lima waktu sholat tetap
+  dikirim setiap hari.
+
 ## [Versi 05] — 22 Desember 2026, 05:12 WIB
 
 ### Ditambahkan
