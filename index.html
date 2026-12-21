@@ -341,7 +341,9 @@ body.mfocus .focus-exit{display:inline-flex;align-items:center;gap:6px}
 .qibla-status{margin:2px 0 8px;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--pri2);font-size:13.5px;font-weight:800;line-height:1.35}
 .qibla-status.ok{background:var(--pri);color:#fff}
 .compass svg{width:100%;height:100%;display:block}
-.sunnah-card{padding:18px;display:grid;gap:10px;align-content:center}
+.sunnah-card{padding:18px;display:grid;gap:10px;align-content:start}
+.sun-date-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sun-date-row input[type=date]{flex:1;min-width:150px;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;font-weight:700}
 .sunnah-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--soft)}
 .sunnah-row b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--pri2)}
 
@@ -587,6 +589,11 @@ body:not(.dlat) .dz .lt{display:none}
     </div>
     <div class="card sunnah-card">
       <small style="color:var(--gold2);font-weight:700">Waktu Malam & Pengingat</small>
+      <div class="sun-date-row">
+        <input type="date" id="sunDate" aria-label="Pilih tanggal malam">
+        <button class="btn" id="sunToday" type="button" style="min-height:42px;font-size:13px;padding:0 12px">Hari ini</button>
+      </div>
+      <small class="mut" id="sunDateInfo" style="font-size:12.5px"></small>
       <div class="sunnah-row"><span>Tengah malam</span><b id="sunMid">--:--</b></div>
       <div class="sunnah-row"><span>Sepertiga malam (Tahajud)</span><b id="sunThird">--:--</b></div>
       <div class="opt" style="border:0;padding:4px 0 0">

@@ -840,13 +840,33 @@ function renderSholat() {
   const nx = nextPrayer(L);
   $('pDate').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, d)) + ' · ' + hijri(new Date(y, m - 1, d, 12)) + ' · ' + L.name;
   $('pList').innerHTML = PN.map(([k, n]) => `<div class="pti ${nx && !nx.tomorrow && nx.k === k ? 'now' : ''}"><div>${n}${nx && !nx.tomorrow && nx.k === k ? `<small id="shCd">${cdTextLive(nx.at - Date.now())} lagi</small>` : ''}</div><b>${hm(t[k], L.tz)}</b></div>`).join('');
-  $('sunMid').textContent = hm(t.middle, L.tz);
-  $('sunThird').textContent = hm(t.third, L.tz);
+  renderSun(L);
   renderQibla(L);
   const days = new Date(y, m, 0).getDate(); let rows = '<tr><th>Tgl</th>' + PN.map(p => `<th>${p[1]}</th>`).join('') + '</tr>';
   for (let i = 1; i <= days; i++) { const tt = times(L, y, m, i); rows += `<tr class="${i === d ? 'td0' : ''}"><td>${i}</td>${PN.map(([k]) => `<td>${hm(tt[k], L.tz)}</td>`).join('')}</tr>`; }
   $('mTable').innerHTML = rows;
 }
+// Pilihan tanggal kartu Waktu Malam (default hari ini di zona lokasi)
+let sunDateTouched = false;
+function sunYmd(L) {
+  const v = $('sunDate') && $('sunDate').value;
+  if (sunDateTouched && /^\d{4}-\d{2}-\d{2}$/.test(v || '')) return v.split('-').map(Number);
+  return ymdIn(L.tz);
+}
+function renderSun(L) {
+  const [y, m, d] = sunYmd(L);
+  const inp = $('sunDate');
+  if (inp && !sunDateTouched) inp.value = `${y}-${pad(m)}-${pad(d)}`;
+  const t = times(L, y, m, d); if (!t) return;
+  $('sunMid').textContent = hm(t.middle, L.tz);
+  $('sunThird').textContent = hm(t.third, L.tz);
+  const fmt = dt => new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
+  const info = $('sunDateInfo');
+  if (info) info.textContent = `Malam ${fmt(new Date(y, m - 1, d))} \u2192 ${fmt(new Date(y, m - 1, d + 1))} \u00b7 ${L.name}`;
+}
+if ($('sunDate')) $('sunDate').onchange = () => { sunDateTouched = true; renderSun(loc()); };
+if ($('sunToday')) $('sunToday').onclick = () => { sunDateTouched = false; renderSun(loc()); };
+
 function hijri(d) { try { return new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) { return ''; } }
 
 // ---------- beranda ----------
