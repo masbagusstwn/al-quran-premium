@@ -3,6 +3,35 @@
 Semua perubahan penting pada Al-Qur'an Premium versi ini dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [Versi 02] — 22 Desember 2026
+
+### Ditambahkan
+
+- **Kartu Puasa tampil otomatis sesuai periode puasa** — sepanjang
+  Ramadan, setiap Senin dan Kamis, dan pada Ayyamul Bidh (13–15
+  Hijriah). Di luar hari-hari itu kartu sembunyi, dengan tombol manual
+  untuk menampilkan atau menyembunyikannya pada hari itu saja, misalnya
+  untuk puasa qadha.
+- **Nama perangkat notifikasi otomatis** — kotak nama perangkat terisi
+  nama yang dikenali dari perangkat dan browser (mis. iPhone Safari,
+  Mac Chrome) dan dipakai bila dikosongkan.
+
+### Diubah
+
+- **Cache data Qur'an dipisah dari cache aplikasi** dengan nama tetap,
+  sehingga pembaruan versi aplikasi tidak lagi menghapus unduhan
+  offline 30 juz; data lama dipindahkan otomatis saat update.
+- **Baris waktu Terbit disembunyikan** dari daftar jadwal sholat,
+  tabel jadwal sebulan, dan ringkasan beranda.
+
+### Diperbaiki
+
+- Tampilan kartu Puasa Hari Ini lebih ringkas dan rapi; teks Arab doa
+  dan niat tidak lagi meluber ke tepi kartu.
+- Urutan pendaftaran notifikasi: kunci akses diminta sebelum nama
+  perangkat, dan kunci tersimpan yang ditolak diminta ulang pada
+  kesempatan yang sama tanpa mematikan-menyalakan sakelar.
+
 ## [Versi 01] — 22 Desember 2026
 
 Rilis awal versi ini, diadaptasi dari

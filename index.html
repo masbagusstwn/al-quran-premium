@@ -344,6 +344,14 @@ body.mfocus .focus-exit{display:inline-flex;align-items:center;gap:6px}
 .sunnah-card{padding:18px;display:grid;gap:10px;align-content:start}
 .sun-date-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sun-date-row input[type=date]{flex:1;min-width:150px;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;font-weight:700}
+#puasaCard .sunnah-row{padding:6px 12px;margin-bottom:6px}
+#puasaCard .sunnah-row span{font-size:14px;line-height:1.35}
+#puasaCard .sunnah-row small{display:block;font-size:12px}
+#puasaCard .sunnah-row b{font-size:17px}
+#puasaCard details{border-top:1px solid var(--line);padding:8px 0 2px;margin-top:6px}
+#puasaCard summary{font-weight:700;cursor:pointer;font-size:14.5px;outline:none}
+#puasaCard summary:focus{outline:none}
+#puasaCard .ar{text-align:right;direction:rtl;padding:0 2px;overflow-wrap:break-word}
 .sunnah-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--soft)}
 .sunnah-row b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--pri2)}
 .sunnah-row>span{font-weight:800}
@@ -579,21 +587,22 @@ body:not(.dlat) .dz .lt{display:none}
   <div class="pt" id="pList"></div>
 
   <div class="card" id="puasaCard" style="margin-top:12px">
-    <small style="color:var(--gold2);font-weight:700">Puasa Hari Ini</small>
+    <div style="display:flex;justify-content:space-between;align-items:center"><small style="color:var(--gold2);font-weight:700">Puasa Hari Ini</small><button class="btn" id="puHide" type="button" style="min-height:30px;font-size:12px;padding:0 10px">Sembunyikan hari ini</button></div>
     <p class="mut" id="puInfo" style="margin:4px 0 8px;font-size:13px"></p>
     <div class="sunnah-row"><span><b>Imsak</b><small>Mulai menahan diri, 10 menit sebelum Subuh</small></span><b id="puImsak">--:--</b></div>
     <div class="sunnah-row"><span><b>Batas sahur</b><small>Adzan Subuh</small></span><b id="puSubuh">--:--</b></div>
     <div class="sunnah-row"><span><b>Buka puasa</b><small>Adzan Maghrib</small></span><b id="puBuka">--:--</b></div>
     <p id="puStatus" style="font-weight:700;margin:10px 0 4px"></p>
     <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Doa buka puasa</summary>
-      <p class="ar" style="font-size:22px;line-height:1.9;margin:8px 0">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللهُ</p>
+      <p class="ar" style="font-size:20px;line-height:1.85;margin:8px 0">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللهُ</p>
       <p class="mut" style="font-size:13.5px;margin:0">Dzahabazh-zhama'u wabtallatil 'uruuqu wa tsabatal ajru insyaa Allah.<br>“Telah hilang rasa haus, urat-urat telah basah, dan pahala telah tetap, insya Allah.” (HR. Abu Dawud)</p>
     </details>
     <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Niat puasa Ramadan</summary>
-      <p class="ar" style="font-size:22px;line-height:1.9;margin:8px 0">نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ فَرْضِ شَهْرِ رَمَضَانَ هٰذِهِ السَّنَةِ لِلّٰهِ تَعَالَى</p>
+      <p class="ar" style="font-size:20px;line-height:1.85;margin:8px 0">نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ فَرْضِ شَهْرِ رَمَضَانَ هٰذِهِ السَّنَةِ لِلّٰهِ تَعَالَى</p>
       <p class="mut" style="font-size:13.5px;margin:0">Nawaitu shauma ghadin 'an adaa-i fardhi syahri ramadhaana haadzihis sanati lillaahi ta'aalaa.<br>“Aku berniat puasa esok hari untuk menunaikan kewajiban bulan Ramadan tahun ini karena Allah Ta'ala.”</p>
     </details>
   </div>
+  <p class="mut" id="puShowRow" style="margin:10px 0 0;font-size:13px;display:none">Puasa hari ini? <button class="btn" id="puShow" type="button" style="min-height:32px;font-size:12.5px;padding:0 12px">Tampilkan kartu Puasa</button></p>
   <div class="sh-grid">
     <div class="card qibla-card" id="qiblaCard">
       <div class="compass" id="qCompass"></div>

@@ -675,8 +675,8 @@ const CITIES = [
  ['Ambon',-3.6954,128.1814,'Asia/Jayapura'],['Ternate',0.7893,127.3619,'Asia/Jayapura'],['Sorong',-0.8762,131.2558,'Asia/Jayapura'],['Jayapura',-2.5337,140.7181,'Asia/Jayapura'],
  ['Singapura',1.3521,103.8198,'Asia/Singapore'],['Kuala Lumpur',3.1390,101.6869,'Asia/Kuala_Lumpur'],['Johor Bahru',1.4927,103.7414,'Asia/Kuala_Lumpur'],['Bandar Seri Begawan',4.9031,114.9398,'Asia/Brunei'],['Makkah',21.4225,39.8262,'Asia/Riyadh'],['Madinah',24.4672,39.6111,'Asia/Riyadh']
 ];
-const PN = [['imsak','Imsak'],['fajr','Subuh'],['sunrise','Terbit'],['dhuhr','Dzuhur'],['asr','Ashar'],['maghrib','Maghrib'],['isha','Isya']];
-const HERO_PN = [['fajr','Subuh'],['sunrise','Terbit'],['dhuhr','Dzuhur'],['asr','Ashar'],['maghrib','Maghrib'],['isha','Isya']];
+const PN = [['imsak','Imsak'],['fajr','Subuh'],['dhuhr','Dzuhur'],['asr','Ashar'],['maghrib','Maghrib'],['isha','Isya']];
+const HERO_PN = [['fajr','Subuh'],['dhuhr','Dzuhur'],['asr','Ashar'],['maghrib','Maghrib'],['isha','Isya']];
 
 function loc() {
   if (S.man) return { name: S.man.label || ('GPS ' + S.man.lat.toFixed(2) + ', ' + S.man.lng.toFixed(2)), lat: S.man.lat, lng: S.man.lng, tz: S.man.tz };
@@ -826,12 +826,30 @@ function pushAccessKey(ask) {
   }
   return k;
 }
+function pushAutoLabel() {
+  const ua = navigator.userAgent || '';
+  let alat = 'Perangkat';
+  if (/iPhone/.test(ua)) alat = 'iPhone';
+  else if (/iPad/.test(ua)) alat = 'iPad';
+  else if (/Android/.test(ua)) alat = /Mobile/.test(ua) ? 'HP Android' : 'Tablet Android';
+  else if (/Macintosh|Mac OS/.test(ua)) alat = 'Mac';
+  else if (/Windows/.test(ua)) alat = 'Laptop Windows';
+  else if (/Linux/.test(ua)) alat = 'Komputer Linux';
+  let browser = '';
+  if (/Edg\//.test(ua)) browser = 'Edge';
+  else if (/OPR\//.test(ua)) browser = 'Opera';
+  else if (/Chrome\//.test(ua)) browser = 'Chrome';
+  else if (/Firefox\//.test(ua)) browser = 'Firefox';
+  else if (/Safari\//.test(ua)) browser = 'Safari';
+  return browser ? alat + ' ' + browser : alat;
+}
 function pushDeviceLabel(quiet) {
   const lama = localStorage.getItem('qp-push-label') || '';
-  if (quiet) return lama || 'Perangkat tanpa nama';
-  const nama = (prompt('Nama perangkat ini (mis. iPhone Mas, Laptop Mas):', lama) || '').trim().slice(0, 40);
-  if (nama) localStorage.setItem('qp-push-label', nama);
-  return nama || lama || 'Perangkat tanpa nama';
+  if (quiet) return lama || pushAutoLabel();
+  const nama = (prompt('Nama perangkat ini (kosongkan untuk nama otomatis):', lama || pushAutoLabel()) || '').trim().slice(0, 40);
+  const pakai = nama || lama || pushAutoLabel();
+  localStorage.setItem('qp-push-label', pakai);
+  return pakai;
 }
 async function pushSubscribe(quiet) {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
@@ -839,10 +857,21 @@ async function pushSubscribe(quiet) {
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC_KEY) });
   const L = loc();
-  const res = await fetch(PUSH_WORKER_URL + '/subscribe', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Access-Key': pushAccessKey(!quiet) },
-    body: JSON.stringify({ sub: sub.toJSON(), label: pushDeviceLabel(quiet), loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
+  // Urutan prompt dibuat eksplisit: kunci akses dulu, baru nama perangkat.
+  let key = pushAccessKey(!quiet);
+  const label = pushDeviceLabel(quiet);
+  const kirim = k => fetch(PUSH_WORKER_URL + '/subscribe', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Access-Key': k },
+    body: JSON.stringify({ sub: sub.toJSON(), label: label, loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
   });
+  let res = await kirim(key);
+  if (res.status === 401 && !quiet) {
+    // Kunci tersimpan mungkin kunci lama: minta sekali lagi di kesempatan
+    // yang sama, tanpa perlu mematikan-menyalakan sakelar.
+    localStorage.removeItem('qp-push-key');
+    key = pushAccessKey(true);
+    if (key) res = await kirim(key);
+  }
   if (res.status === 401) { localStorage.removeItem('qp-push-key'); throw new Error('kunci'); }
   return res.ok;
 }
@@ -897,13 +926,38 @@ function renderSholat() {
   renderSun(L);
   renderPuasa(L, t);
   renderQibla(L);
-  const days = new Date(y, m, 0).getDate(); let rows = '<tr><th>Tgl</th><th>Imsak</th>' + PN.map(p => `<th>${p[1]}</th>`).join('') + '</tr>';
-  for (let i = 1; i <= days; i++) { const tt = times(L, y, m, i); rows += `<tr class="${i === d ? 'td0' : ''}"><td>${i}</td><td>${hm(new Date(tt.fajr.getTime() - 600000), L.tz)}</td>${PN.map(([k]) => `<td>${hm(tt[k], L.tz)}</td>`).join('')}</tr>`; }
+  const days = new Date(y, m, 0).getDate(); let rows = '<tr><th>Tgl</th>' + PN.map(p => `<th>${p[1]}</th>`).join('') + '</tr>';
+  for (let i = 1; i <= days; i++) { const tt = times(L, y, m, i); rows += `<tr class="${i === d ? 'td0' : ''}"><td>${i}</td>${PN.map(([k]) => `<td>${hm(tt[k], L.tz)}</td>`).join('')}</tr>`; }
   $('mTable').innerHTML = rows;
 }
 
+
+function puasaHariIniOtomatis() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric' }).formatToParts(new Date());
+    const d = Number(parts.find(x => x.type === 'day').value);
+    const m = Number(parts.find(x => x.type === 'month').value);
+    if (m === 9) return true; // Ramadan
+    if (d >= 13 && d <= 15) return true; // Ayyamul Bidh
+  } catch (e) {}
+  const wd = new Date().getDay();
+  return wd === 1 || wd === 4; // Senin & Kamis
+}
+function puasaTampil() {
+  const key = 'qp-puasa-' + today();
+  const manual = localStorage.getItem(key);
+  if (manual === 'show') return true;
+  if (manual === 'hide') return false;
+  return puasaHariIniOtomatis();
+}
+if ($('puShow')) $('puShow').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'show'); renderSholat(); };
+if ($('puHide')) $('puHide').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'hide'); renderSholat(); };
 function renderPuasa(L, t) {
   if (!$('puasaCard')) return;
+  const tampil = puasaTampil();
+  $('puasaCard').style.display = tampil ? '' : 'none';
+  if ($('puShowRow')) $('puShowRow').style.display = tampil ? 'none' : '';
+  if (!tampil) return;
   const imsak = new Date(t.fajr.getTime() - 600000);
   $('puImsak').textContent = hm(imsak, L.tz);
   $('puSubuh').textContent = hm(t.fajr, L.tz);

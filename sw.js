@@ -1,4 +1,5 @@
-const CACHE_NAME = 'alquran-premium-v1';
+const CACHE_NAME = 'alquran-premium-v2';
+const DATA_CACHE = 'alquran-data'; // tetap, tidak ikut naik versi: unduhan 30 juz awet
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -27,9 +28,23 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys().then(async keys => {
+      // Pindahkan data/fonts dari cache versi lama ke DATA_CACHE agar
+      // unduhan offline 30 juz tidak hilang saat versi aplikasi naik.
+      const dataCache = await caches.open(DATA_CACHE);
+      for (const k of keys) {
+        if (k === CACHE_NAME || k === DATA_CACHE) continue;
+        const old = await caches.open(k);
+        for (const req of await old.keys()) {
+          const path = new URL(req.url).pathname;
+          if (path.includes('/data/') || path.includes('/fonts/')) {
+            const res = await old.match(req);
+            if (res) await dataCache.put(req, res);
+          }
+        }
+        await caches.delete(k);
+      }
+    }).then(() => self.clients.claim())
   );
 });
 
@@ -44,7 +59,7 @@ self.addEventListener('fetch', e => {
       caches.match(e.request).then(cached => cached || fetch(e.request, { cache: 'no-cache' }).then(res => {
         if (res.ok) {
           const clone = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
+          caches.open(DATA_CACHE).then(c => c.put(e.request, clone));
         }
         return res;
       }))
