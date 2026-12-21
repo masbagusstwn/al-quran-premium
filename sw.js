@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alquran-premium-v4';
+const CACHE_NAME = 'alquran-premium-v5';
 const DATA_CACHE = 'alquran-data'; // tetap, tidak ikut naik versi: unduhan 30 juz awet
 const CORE_ASSETS = [
   './',
@@ -80,7 +80,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch (err) {}
-  e.waitUntil(self.registration.showNotification(data.title || "Al-Qur'an Premium", {
+  e.waitUntil(self.registration.showNotification(data.title || "Muslim App by Masbagusstwn", {
     body: data.body || 'Waktu sholat telah masuk.',
     icon: 'icon-192.png', badge: 'icon-192.png',
     tag: data.tag || 'sholat',

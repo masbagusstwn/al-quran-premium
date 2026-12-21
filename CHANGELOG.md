@@ -3,6 +3,26 @@
 Semua perubahan penting pada Al-Qur'an Premium versi ini dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [Versi 05] — 22 Desember 2026, 05:12 WIB
+
+### Ditambahkan
+
+- **Riwayat versi** di lembar Pengaturan (tombol Aa), ringkasan
+  perubahan tiap versi dalam bahasa pengguna beserta tanggal dan
+  jam rilisnya.
+
+### Diubah
+
+- Judul Beranda dan judul notifikasi waktu sholat menjadi
+  "Muslim App by Masbagusstwn".
+- Latin doa buka puasa dan niat puasa Ramadan menjadi italic
+  berwarna emas, seperti latin ayat.
+- Lima kotak waktu sholat di Beranda memenuhi lebar layar, sejajar
+  tepi kartu di bawahnya.
+- Hitung mundur di Beranda tampil besar rata kanan dengan label
+  dinamis "Menuju {sholat}", mirroring jam sholat berikutnya di
+  sisi kiri.
+
 ## [Versi 04] — 22 Desember 2026, 04:51 WIB
 
 ### Ditambahkan

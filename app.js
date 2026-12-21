@@ -96,7 +96,7 @@ const k2g = (s, a) => CUM[s - 1] + a - 1;
 const juzRange = j => [k2g(...META.juz[j - 1]), j < 30 ? k2g(...META.juz[j]) : 6236];
 
 // ---------- routing ----------
-const VIEWS = { home: "Al-Qur'an Premium", quran: "Al-Qur'an", hafalan: 'Hafalan', sholat: 'Jadwal sholat', dzikir: 'Dzikir & doa' };
+const VIEWS = { home: "Muslim App by Masbagusstwn", quran: "Al-Qur'an", hafalan: 'Hafalan', sholat: 'Jadwal sholat', dzikir: 'Dzikir & doa' };
 let curSurah = 0;
 function route() {
   stopAutoScroll();
@@ -1034,6 +1034,7 @@ async function renderHome() {
   if (nx) {
     $('hNextName').textContent = (nx.tomorrow ? 'Besok · ' : 'Sholat berikutnya · ') + nx.n;
     $('hNextTime').textContent = hm(nx.at, L.tz);
+    $('hCdName').textContent = 'Menuju ' + nx.n;
     $('hCd').textContent = cdTextLive(nx.at - Date.now());
     $('hRow').innerHTML = HERO_PN.map(([k, n]) => `<div class="${nx.k === k ? 'now' : ''}">${n}<b>${hm(nx.tomorrow && nx.k === k ? nx.at : nx.t[k], L.tz)}</b></div>`).join('');
   }
@@ -1086,7 +1087,7 @@ function tickClock() {
         playChime();
         toast('Waktu ' + nx.n + ' telah masuk');
         if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification("Al-Qur'an Premium", { body: `Waktu sholat ${nx.n} (${L.name}) telah masuk.`, icon: 'icon.svg' });
+          new Notification("Muslim App by Masbagusstwn", { body: `Waktu sholat ${nx.n} (${L.name}) telah masuk.`, icon: 'icon.svg' });
         }
       }
     }
