@@ -791,6 +791,20 @@ $('gpsBtn').onclick = () => {
     S.man = { lat, lng, tz, label: `GPS (${lat.toFixed(2)}, ${lng.toFixed(2)})` };
     saveS(); fillCity(); renderSholat();
     toast('Lokasi GPS berhasil diterapkan'); pushSyncLoc();
+    // Ubah koordinat menjadi nama daerah (kelurahan, kecamatan, kota)
+    // lewat OpenStreetMap Nominatim; gagal/offline label tetap koordinat.
+    fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&accept-language=id&lat=' + lat + '&lon=' + lng)
+      .then(r => r.ok ? r.json() : null)
+      .then(j => {
+        const a = j && j.address; if (!a) return;
+        const kel = a.village || a.suburb || a.neighbourhood || a.hamlet || '';
+        const kec = a.city_district || a.district || a.municipality || a.county || '';
+        const kota = a.city || a.town || a.regency || '';
+        const nama = [kel, kec, kota].filter((x, i, arr) => x && arr.indexOf(x) === i).join(', ');
+        if (!nama || !S.man || S.man.lat !== lat || S.man.lng !== lng) return;
+        S.man.label = nama; saveS(); fillCity(); renderSholat(); pushSyncLoc();
+        toast('Lokasi: ' + nama);
+      }).catch(() => {});
   }, () => toast('Gagal mendeteksi GPS — periksa izin lokasi browser'), { enableHighAccuracy: true, timeout: 10000 });
 };
 
@@ -932,17 +946,19 @@ function renderSholat() {
 }
 
 
-function puasaHariIniOtomatis() {
+function puasaAlasan() {
   try {
     const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric' }).formatToParts(new Date());
     const d = Number(parts.find(x => x.type === 'day').value);
     const m = Number(parts.find(x => x.type === 'month').value);
-    if (m === 9) return true; // Ramadan
-    if (d >= 13 && d <= 15) return true; // Ayyamul Bidh
+    if (m === 9) return 'Puasa Ramadan (Wajib)';
+    if (d >= 13 && d <= 15) return 'Puasa Sunnah - Ayyamul Bidh';
   } catch (e) {}
   const wd = new Date().getDay();
-  return wd === 1 || wd === 4; // Senin & Kamis
+  if (wd === 1 || wd === 4) return 'Puasa Sunnah - Senin Kamis';
+  return '';
 }
+function puasaHariIniOtomatis() { return !!puasaAlasan(); }
 function puasaTampil() {
   const key = 'qp-puasa-' + today();
   const manual = localStorage.getItem(key);
@@ -950,8 +966,8 @@ function puasaTampil() {
   if (manual === 'hide') return false;
   return puasaHariIniOtomatis();
 }
-if ($('puShow')) $('puShow').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'show'); renderSholat(); };
-if ($('puHide')) $('puHide').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'hide'); renderSholat(); };
+if ($('puShow')) $('puShow').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'show'); $('puasaCard').style.display = ''; $('puShowRow').style.display = 'none'; renderSholat(); };
+if ($('puHide')) $('puHide').onclick = () => { localStorage.setItem('qp-puasa-' + today(), 'hide'); $('puasaCard').style.display = 'none'; $('puShowRow').style.display = ''; };
 function renderPuasa(L, t) {
   if (!$('puasaCard')) return;
   const tampil = puasaTampil();
@@ -962,7 +978,7 @@ function renderPuasa(L, t) {
   $('puImsak').textContent = hm(imsak, L.tz);
   $('puSubuh').textContent = hm(t.fajr, L.tz);
   $('puBuka').textContent = hm(t.maghrib, L.tz);
-  $('puInfo').textContent = L.name + ' · ' + hijri(new Date());
+  $('puInfo').textContent = L.name + ' · ' + hijri(new Date()) + (puasaAlasan() ? ' · ' + puasaAlasan() : '');
   const now = Date.now();
   let st;
   if (now < imsak) st = 'Masih waktu sahur · imsak ' + cdTextLive(imsak - now) + ' lagi';

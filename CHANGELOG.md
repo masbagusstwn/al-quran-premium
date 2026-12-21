@@ -3,6 +3,30 @@
 Semua perubahan penting pada Al-Qur'an Premium versi ini dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
+## [Versi 03] — 22 Desember 2026
+
+### Ditambahkan
+
+- **Nama daerah pada lokasi GPS** — menekan tombol GPS kini
+  menampilkan kelurahan, kecamatan, dan kota dari OpenStreetMap,
+  menggantikan label koordinat; bila offline, label koordinat tetap
+  dipakai.
+- **Keterangan alasan kartu Puasa tampil** — misalnya Puasa Ramadan
+  (Wajib), Puasa Sunnah - Ayyamul Bidh, atau Puasa Sunnah - Senin
+  Kamis, dideteksi berurutan tanpa tumpang tindih.
+
+### Diubah
+
+- **Ukuran font Arab doa buka puasa, niat puasa, dan Dzikir & doa**
+  mengikuti pengaturan ukuran font Arab (tombol Aa), tidak lagi
+  terkunci tetap.
+
+### Diperbaiki
+
+- Isi kartu Puasa Hari Ini tidak lagi menempel tepi bingkai.
+- Tombol Sembunyikan/Tampilkan kartu Puasa langsung mengubah
+  tampilan saat diklik.
+
 ## [Versi 02] — 22 Desember 2026
 
 ### Ditambahkan
