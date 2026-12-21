@@ -578,6 +578,22 @@ body:not(.dlat) .dz .lt{display:none}
   <p class="mut" id="pDate" style="margin:4px 0 10px"></p>
   <div class="pt" id="pList"></div>
 
+  <div class="card" id="puasaCard" style="margin-top:12px">
+    <small style="color:var(--gold2);font-weight:700">Puasa Hari Ini</small>
+    <p class="mut" id="puInfo" style="margin:4px 0 8px;font-size:13px"></p>
+    <div class="sunnah-row"><span><b>Imsak</b><small>Mulai menahan diri, 10 menit sebelum Subuh</small></span><b id="puImsak">--:--</b></div>
+    <div class="sunnah-row"><span><b>Batas sahur</b><small>Adzan Subuh</small></span><b id="puSubuh">--:--</b></div>
+    <div class="sunnah-row"><span><b>Buka puasa</b><small>Adzan Maghrib</small></span><b id="puBuka">--:--</b></div>
+    <p id="puStatus" style="font-weight:700;margin:10px 0 4px"></p>
+    <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Doa buka puasa</summary>
+      <p class="ar" style="font-size:22px;line-height:1.9;margin:8px 0">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللهُ</p>
+      <p class="mut" style="font-size:13.5px;margin:0">Dzahabazh-zhama'u wabtallatil 'uruuqu wa tsabatal ajru insyaa Allah.<br>“Telah hilang rasa haus, urat-urat telah basah, dan pahala telah tetap, insya Allah.” (HR. Abu Dawud)</p>
+    </details>
+    <details style="margin-top:8px"><summary style="font-weight:700;cursor:pointer">Niat puasa Ramadan</summary>
+      <p class="ar" style="font-size:22px;line-height:1.9;margin:8px 0">نَوَيْتُ صَوْمَ غَدٍ عَنْ أَدَاءِ فَرْضِ شَهْرِ رَمَضَانَ هٰذِهِ السَّنَةِ لِلّٰهِ تَعَالَى</p>
+      <p class="mut" style="font-size:13.5px;margin:0">Nawaitu shauma ghadin 'an adaa-i fardhi syahri ramadhaana haadzihis sanati lillaahi ta'aalaa.<br>“Aku berniat puasa esok hari untuk menunaikan kewajiban bulan Ramadan tahun ini karena Allah Ta'ala.”</p>
+    </details>
+  </div>
   <div class="sh-grid">
     <div class="card qibla-card" id="qiblaCard">
       <div class="compass" id="qCompass"></div>
@@ -605,7 +621,7 @@ body:not(.dlat) .dz .lt{display:none}
     </div>
   </div>
 
-  <h2 class="sec">Jadwal sebulan</h2>
+  <h2 class="sec">Jadwal sebulan & imsakiyah</h2>
   <div class="card scroll" style="padding:6px"><table class="mt" id="mTable"></table></div>
   <p class="mut" style="font-size:13px">Perhitungan memakai kriteria Kemenag RI: sudut Subuh 20°, Isya 18°, mazhab Syafi'i, ditambah ihtiyat 2 menit. Imsak 10 menit sebelum Subuh.</p>
 </div></section>

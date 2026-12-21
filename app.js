@@ -895,10 +895,26 @@ function renderSholat() {
   $('pDate').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, d)) + ' · ' + hijri(new Date(y, m - 1, d, 12)) + ' · ' + L.name;
   $('pList').innerHTML = PN.map(([k, n]) => `<div class="pti ${nx && nx.k === k ? 'now' : ''}"><div>${n}${nx && nx.k === k ? `<small id="shCd">${cdTextLive(nx.at - Date.now())} lagi${nx.tomorrow ? ' (besok)' : ''}</small>` : ''}</div><b>${hm(nx && nx.tomorrow && nx.k === k ? nx.at : t[k], L.tz)}</b></div>`).join('');
   renderSun(L);
+  renderPuasa(L, t);
   renderQibla(L);
-  const days = new Date(y, m, 0).getDate(); let rows = '<tr><th>Tgl</th>' + PN.map(p => `<th>${p[1]}</th>`).join('') + '</tr>';
-  for (let i = 1; i <= days; i++) { const tt = times(L, y, m, i); rows += `<tr class="${i === d ? 'td0' : ''}"><td>${i}</td>${PN.map(([k]) => `<td>${hm(tt[k], L.tz)}</td>`).join('')}</tr>`; }
+  const days = new Date(y, m, 0).getDate(); let rows = '<tr><th>Tgl</th><th>Imsak</th>' + PN.map(p => `<th>${p[1]}</th>`).join('') + '</tr>';
+  for (let i = 1; i <= days; i++) { const tt = times(L, y, m, i); rows += `<tr class="${i === d ? 'td0' : ''}"><td>${i}</td><td>${hm(new Date(tt.fajr.getTime() - 600000), L.tz)}</td>${PN.map(([k]) => `<td>${hm(tt[k], L.tz)}</td>`).join('')}</tr>`; }
   $('mTable').innerHTML = rows;
+}
+
+function renderPuasa(L, t) {
+  if (!$('puasaCard')) return;
+  const imsak = new Date(t.fajr.getTime() - 600000);
+  $('puImsak').textContent = hm(imsak, L.tz);
+  $('puSubuh').textContent = hm(t.fajr, L.tz);
+  $('puBuka').textContent = hm(t.maghrib, L.tz);
+  $('puInfo').textContent = L.name + ' · ' + hijri(new Date());
+  const now = Date.now();
+  let st;
+  if (now < imsak) st = 'Masih waktu sahur · imsak ' + cdTextLive(imsak - now) + ' lagi';
+  else if (now < t.maghrib) st = 'Sedang puasa · buka ' + cdTextLive(t.maghrib - now) + ' lagi';
+  else st = 'Sudah waktu buka · selamat berbuka puasa';
+  $('puStatus').textContent = st;
 }
 // Pilihan tanggal kartu Waktu Malam (default hari ini di zona lokasi)
 let sunDateTouched = false;
