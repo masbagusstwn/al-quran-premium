@@ -826,6 +826,12 @@ function pushAccessKey(ask) {
   }
   return k;
 }
+function pushDeviceLabel() {
+  const lama = localStorage.getItem('qp-push-label') || '';
+  const nama = (prompt('Nama perangkat ini (mis. iPhone Mas, Laptop Mas):', lama) || '').trim().slice(0, 40);
+  if (nama) localStorage.setItem('qp-push-label', nama);
+  return nama || lama || 'Perangkat tanpa nama';
+}
 async function pushSubscribe() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
   const reg = await navigator.serviceWorker.ready;
@@ -834,7 +840,7 @@ async function pushSubscribe() {
   const L = loc();
   const res = await fetch(PUSH_WORKER_URL + '/subscribe', {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Access-Key': pushAccessKey(true) },
-    body: JSON.stringify({ sub: sub.toJSON(), loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
+    body: JSON.stringify({ sub: sub.toJSON(), label: pushDeviceLabel(), loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
   });
   if (res.status === 401) { localStorage.removeItem('qp-push-key'); throw new Error('kunci'); }
   return res.ok;
