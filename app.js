@@ -790,7 +790,7 @@ $('gpsBtn').onclick = () => {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Jakarta';
     S.man = { lat, lng, tz, label: `GPS (${lat.toFixed(2)}, ${lng.toFixed(2)})` };
     saveS(); fillCity(); renderSholat();
-    toast('Lokasi GPS berhasil diterapkan');
+    toast('Lokasi GPS berhasil diterapkan'); pushSyncLoc();
   }, () => toast('Gagal mendeteksi GPS — periksa izin lokasi browser'), { enableHighAccuracy: true, timeout: 10000 });
 };
 
@@ -826,21 +826,22 @@ function pushAccessKey(ask) {
   }
   return k;
 }
-function pushDeviceLabel() {
+function pushDeviceLabel(quiet) {
   const lama = localStorage.getItem('qp-push-label') || '';
+  if (quiet) return lama || 'Perangkat tanpa nama';
   const nama = (prompt('Nama perangkat ini (mis. iPhone Mas, Laptop Mas):', lama) || '').trim().slice(0, 40);
   if (nama) localStorage.setItem('qp-push-label', nama);
   return nama || lama || 'Perangkat tanpa nama';
 }
-async function pushSubscribe() {
+async function pushSubscribe(quiet) {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC_KEY) });
   const L = loc();
   const res = await fetch(PUSH_WORKER_URL + '/subscribe', {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Access-Key': pushAccessKey(true) },
-    body: JSON.stringify({ sub: sub.toJSON(), label: pushDeviceLabel(), loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Access-Key': pushAccessKey(!quiet) },
+    body: JSON.stringify({ sub: sub.toJSON(), label: pushDeviceLabel(quiet), loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
   });
   if (res.status === 401) { localStorage.removeItem('qp-push-key'); throw new Error('kunci'); }
   return res.ok;
@@ -856,6 +857,7 @@ async function pushUnsubscribe() {
   }).catch(() => {});
   await sub.unsubscribe().catch(() => {});
 }
+function pushSyncLoc() { if (S.notif && localStorage.getItem('qp-push-key')) pushSubscribe(true).catch(() => {}); }
 $('notifSw').onclick = async () => {
   if (!S.notif) {
     if ('Notification' in window && Notification.permission !== 'granted') {
@@ -874,15 +876,17 @@ $('notifSw').onclick = async () => {
   }
 };
 
+pushSyncLoc();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pushSyncLoc(); });
 function fillCity() {
   $('city').innerHTML = (S.man ? `<option value="__man">${esc(S.man.label || 'Koordinat pilihan')}</option>` : '') + CITIES.map(c => `<option ${!S.man && c[0] === S.city ? 'selected' : ''}>${esc(c[0])}</option>`).join('');
   if (S.man) $('city').value = '__man';
 }
-$('city').onchange = e => { if (e.target.value === '__man') return; S.city = e.target.value; S.man = null; saveS(); fillCity(); renderSholat(); };
+$('city').onchange = e => { if (e.target.value === '__man') return; S.city = e.target.value; S.man = null; saveS(); fillCity(); renderSholat(); pushSyncLoc(); };
 $('manBtn').onclick = () => $('manForm').classList.toggle('on');
 $('manForm').onsubmit = e => { e.preventDefault(); const lat = parseFloat($('mLat').value.replace(',', '.')), lng = parseFloat($('mLng').value.replace(',', '.'));
   if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { toast('Koordinat tidak valid'); return; }
-  S.man = { lat, lng, tz: $('mTz').value, label: `Koordinat ${lat.toFixed(2)}, ${lng.toFixed(2)}` }; saveS(); fillCity(); $('manForm').classList.remove('on'); renderSholat(); };
+  S.man = { lat, lng, tz: $('mTz').value, label: `Koordinat ${lat.toFixed(2)}, ${lng.toFixed(2)}` }; saveS(); fillCity(); $('manForm').classList.remove('on'); renderSholat(); pushSyncLoc(); };
 
 function renderSholat() {
   const L = loc(); const [y, m, d] = ymdIn(L.tz); const t = times(L, y, m, d);
