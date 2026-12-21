@@ -3,7 +3,7 @@
 Semua perubahan penting pada Al-Qur'an Premium versi ini dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 
-## [Versi 04] — 22 Desember 2026
+## [Versi 04] — 22 Desember 2026, 04:51 WIB
 
 ### Ditambahkan
 
@@ -21,7 +21,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Tombol Koordinat berubah warna saat isian Lintang/Bujur tampil,
   dan kembali biasa saat isian disembunyikan.
 
-## [Versi 03] — 22 Desember 2026
+## [Versi 03] — 22 Desember 2026, 04:31 WIB
 
 ### Ditambahkan
 
@@ -45,7 +45,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
 - Tombol Sembunyikan/Tampilkan kartu Puasa langsung mengubah
   tampilan saat diklik.
 
-## [Versi 02] — 22 Desember 2026
+## [Versi 02] — 22 Desember 2026, 04:16 WIB
 
 ### Ditambahkan
 
@@ -74,7 +74,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
   perangkat, dan kunci tersimpan yang ditolak diminta ulang pada
   kesempatan yang sama tanpa mematikan-menyalakan sakelar.
 
-## [Versi 01] — 22 Desember 2026
+## [Versi 01] — 22 Desember 2026, 03:31 WIB
 
 Rilis awal versi ini, diadaptasi dari
 [xiaoyan0091/al-quran-premium](https://github.com/xiaoyan0091/al-quran-premium)
