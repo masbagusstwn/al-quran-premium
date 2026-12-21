@@ -1,4 +1,4 @@
-const CACHE_NAME = 'alquran-premium-v18';
+const CACHE_NAME = 'alquran-premium-v19';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -60,4 +60,24 @@ self.addEventListener('fetch', e => {
       }).catch(() => caches.match(e.request))
     );
   }
+});
+
+self.addEventListener('push', e => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) {}
+  e.waitUntil(self.registration.showNotification(data.title || "Al-Qur'an Premium", {
+    body: data.body || 'Waktu sholat telah masuk.',
+    icon: 'icon-192.png', badge: 'icon-192.png',
+    tag: data.tag || 'sholat',
+    data: { url: data.url || './#sholat' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = (e.notification.data && e.notification.data.url) || './#sholat';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if ('focus' in c) { c.navigate(target); return c.focus(); } }
+    return clients.openWindow(target);
+  }));
 });

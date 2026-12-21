@@ -811,6 +811,36 @@ function playChime() {
   } catch (e) {}
 }
 let lastNotifKey = '';
+const PUSH_WORKER_URL = 'https://quran-push.mas-bagusstwn.workers.dev';
+const VAPID_PUBLIC_KEY = 'BHaOWxpO2TksqWfFFrogA32ct3c1VyVeez2v6YXJvbY7IkRVYmM3WpTL1aDAA0SbE6rigJFdoJ8iUP_-55NCQK0';
+function urlB64ToUint8(s) {
+  const pad = '='.repeat((4 - s.length % 4) % 4);
+  const bin = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+}
+async function pushSubscribe() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC_KEY) });
+  const L = loc();
+  const res = await fetch(PUSH_WORKER_URL + '/subscribe', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sub: sub.toJSON(), loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
+  });
+  return res.ok;
+}
+async function pushUnsubscribe() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.getSubscription();
+  if (!sub) return;
+  await fetch(PUSH_WORKER_URL + '/unsubscribe', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ endpoint: sub.endpoint })
+  }).catch(() => {});
+  await sub.unsubscribe().catch(() => {});
+}
 $('notifSw').onclick = async () => {
   if (!S.notif) {
     if ('Notification' in window && Notification.permission !== 'granted') {
@@ -818,9 +848,14 @@ $('notifSw').onclick = async () => {
       if (p !== 'granted') { toast('Izin notifikasi ditolak browser'); return; }
     }
     S.notif = true; saveS(); playChime();
-    toast('Pengingat waktu sholat aktif');
+    try {
+      const ok = await pushSubscribe();
+      toast(ok ? 'Pengingat waktu sholat aktif, termasuk saat aplikasi tertutup' : 'Pengingat aktif saat aplikasi dibuka');
+    } catch (e) { toast('Pengingat aktif saat aplikasi dibuka'); }
   } else {
-    S.notif = false; saveS(); toast('Pengingat waktu sholat dimatikan');
+    S.notif = false; saveS();
+    pushUnsubscribe().catch(() => {});
+    toast('Pengingat waktu sholat dimatikan');
   }
 };
 
