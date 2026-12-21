@@ -1490,7 +1490,31 @@ async function renderDoaQuran() {
 initQaris();
 applyS();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  const showUpdateBanner = () => {
+    if (document.getElementById('swUpdate')) return;
+    const bar = document.createElement('div');
+    bar.id = 'swUpdate';
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card,#123);color:var(--tx,#fff);border:1px solid var(--line,#345);box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:14px';
+    bar.innerHTML = '<span style="flex:1">Versi baru tersedia</span><button type="button" id="swReload" style="border:0;border-radius:10px;padding:8px 14px;font-weight:800;cursor:pointer;background:var(--pri,#0a7);color:#fff">Muat ulang</button><button type="button" id="swDismiss" aria-label="Tutup" style="border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer;padding:4px">\u00d7</button>';
+    document.body.appendChild(bar);
+    bar.querySelector('#swReload').onclick = () => location.reload();
+    bar.querySelector('#swDismiss').onclick = () => bar.remove();
+  };
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    const watch = worker => {
+      if (!worker) return;
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdateBanner();
+      });
+    };
+    watch(reg.installing);
+    reg.addEventListener('updatefound', () => watch(reg.installing));
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {});
 }
 Promise.all([getJSON('data/meta.json'), getJSON('data/idx.json')]).then(([m, i]) => {
   META = m; IDX = i; gIndex(); fillCity(); route();
