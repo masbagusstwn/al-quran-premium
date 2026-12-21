@@ -818,6 +818,14 @@ function urlB64ToUint8(s) {
   const bin = atob((s + pad).replace(/-/g, '+').replace(/_/g, '/'));
   return Uint8Array.from(bin, c => c.charCodeAt(0));
 }
+function pushAccessKey(ask) {
+  let k = localStorage.getItem('qp-push-key') || '';
+  if (!k && ask) {
+    k = (prompt('Masukkan kunci akses notifikasi:') || '').trim();
+    if (k) localStorage.setItem('qp-push-key', k);
+  }
+  return k;
+}
 async function pushSubscribe() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
   const reg = await navigator.serviceWorker.ready;
@@ -825,9 +833,10 @@ async function pushSubscribe() {
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC_KEY) });
   const L = loc();
   const res = await fetch(PUSH_WORKER_URL + '/subscribe', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Access-Key': pushAccessKey(true) },
     body: JSON.stringify({ sub: sub.toJSON(), loc: { name: L.name, lat: L.lat, lng: L.lng, tz: L.tz } })
   });
+  if (res.status === 401) { localStorage.removeItem('qp-push-key'); throw new Error('kunci'); }
   return res.ok;
 }
 async function pushUnsubscribe() {
@@ -836,7 +845,7 @@ async function pushUnsubscribe() {
   const sub = await reg.pushManager.getSubscription();
   if (!sub) return;
   await fetch(PUSH_WORKER_URL + '/unsubscribe', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Access-Key': pushAccessKey(false) },
     body: JSON.stringify({ endpoint: sub.endpoint })
   }).catch(() => {});
   await sub.unsubscribe().catch(() => {});
@@ -851,7 +860,7 @@ $('notifSw').onclick = async () => {
     try {
       const ok = await pushSubscribe();
       toast(ok ? 'Pengingat waktu sholat aktif, termasuk saat aplikasi tertutup' : 'Pengingat aktif saat aplikasi dibuka');
-    } catch (e) { toast('Pengingat aktif saat aplikasi dibuka'); }
+    } catch (e) { toast(e && e.message === 'kunci' ? 'Kunci akses salah, pengingat hanya saat aplikasi dibuka' : 'Pengingat aktif saat aplikasi dibuka'); }
   } else {
     S.notif = false; saveS();
     pushUnsubscribe().catch(() => {});
