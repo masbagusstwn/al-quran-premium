@@ -346,6 +346,7 @@ body.mfocus .focus-exit{display:inline-flex;align-items:center;gap:6px}
 .sun-date-row input[type=date]{flex:1;min-width:150px;min-height:42px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;font-weight:700}
 .sunnah-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:12px;background:var(--soft)}
 .sunnah-row b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--pri2)}
+.sunnah-row small{display:block;color:var(--mut);font-size:12px;line-height:1.45;margin-top:2px}
 
 /* DZIKIR & TASBIH */
 .dz{padding:18px;margin-bottom:12px}
@@ -594,8 +595,8 @@ body:not(.dlat) .dz .lt{display:none}
         <button class="btn" id="sunToday" type="button" style="min-height:42px;font-size:13px;padding:0 12px">Hari ini</button>
       </div>
       <small class="mut" id="sunDateInfo" style="font-size:12.5px"></small>
-      <div class="sunnah-row"><span>Tengah malam</span><b id="sunMid">--:--</b></div>
-      <div class="sunnah-row"><span>Sepertiga malam (Tahajud)</span><b id="sunThird">--:--</b></div>
+      <div class="sunnah-row"><span>Tengah malam<small id="sunMidNote">Titik tengah antara Maghrib dan Subuh</small></span><b id="sunMid">--:--</b></div>
+      <div class="sunnah-row"><span>Waktu Tahajud<small id="sunThirdNote">Awal sepertiga malam terakhir, dihitung dari Maghrib sampai Subuh</small></span><b id="sunThird">--:--</b></div>
       <div class="opt" style="border:0;padding:4px 0 0">
         <span style="font-size:13.5px;font-weight:600">Notifikasi waktu sholat</span>
         <button class="sw" id="notifSw" type="button" aria-label="Aktifkan notifikasi sholat"></button>

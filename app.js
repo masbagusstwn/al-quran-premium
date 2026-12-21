@@ -860,6 +860,10 @@ function renderSun(L) {
   const t = times(L, y, m, d); if (!t) return;
   $('sunMid').textContent = hm(t.middle, L.tz);
   $('sunThird').textContent = hm(t.third, L.tz);
+  const tNext = times(L, y, m, d + 1);
+  const range = `Maghrib ${hm(t.maghrib, L.tz)} \u2192 Subuh ${tNext ? hm(tNext.fajr, L.tz) : '--:--'}`;
+  if ($('sunMidNote')) $('sunMidNote').textContent = `Titik tengah antara ${range}`;
+  if ($('sunThirdNote')) $('sunThirdNote').textContent = `Awal sepertiga malam terakhir, dihitung dari ${range}`;
   const fmt = dt => new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(dt);
   const info = $('sunDateInfo');
   if (info) info.textContent = `Malam ${fmt(new Date(y, m - 1, d))} \u2192 ${fmt(new Date(y, m - 1, d + 1))} \u00b7 ${L.name}`;
